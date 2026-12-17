@@ -181,7 +181,8 @@ body:has(#scr-home.on){
 .bar{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
 .bar h2{font-family:"Noto Serif TC",serif;font-size:clamp(24px,5vw,34px);margin:0;font-weight:900}
 .bar .count{margin-left:auto;background:#fff;border-radius:999px;padding:7px 16px;font-weight:900;color:var(--orange);box-shadow:var(--shadow);font-size:16px;white-space:nowrap}
-.back{background:#fff;color:var(--ink);font-weight:900;font-size:17px;padding:10px 18px;border-radius:999px;box-shadow:var(--shadow)}
+.back{background:#fff;color:var(--ink);font-weight:900;font-size:17px;padding:10px 18px;border-radius:999px;box-shadow:var(--shadow);white-space:nowrap}
+@media (max-width:480px){.back{font-size:15px;padding:10px 13px}.bar{gap:8px}.bar .count{padding:7px 11px;font-size:14px}}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .card{
   text-align:left;background:var(--paper);border-radius:24px;padding:10px 10px 14px;box-shadow:var(--shadow);
@@ -228,8 +229,39 @@ body:has(#scr-home.on){
 }
 .speak svg{width:30px;height:30px;flex:none}
 .speak.playing{background:var(--orange);box-shadow:0 6px 0 #d97c1e}
-.blank{display:inline-block;min-width:1.15em;border-bottom:6px dotted var(--red);color:var(--red);padding:0 .08em;border-radius:8px;background:#ffe9e9}
-.blank.filled{border-bottom-style:solid;border-color:var(--orange);background:#fff3cf;color:#b96a00}
+/* 空格按字數分開：唔見咗兩個字，就有兩個橫間，一個字一個位 */
+.blank{display:inline-flex;gap:.14em;vertical-align:baseline;margin:0 .05em}
+.blank .slot{
+  display:inline-block;width:.94em;min-height:1.04em;line-height:1.04;text-align:center;
+  color:var(--red);background:#ffe9e9;border-bottom:.13em solid var(--red);border-radius:.16em;
+}
+.blank.filled .slot{border-bottom-color:var(--orange);background:#fff3cf;color:#b96a00}
+
+/* ---------- 睇成首詩 ---------- */
+.poem-panel{max-width:980px;margin:0 auto}
+.poem-main{display:grid;grid-template-columns:1fr;gap:6px}
+@media (min-width:820px){
+  .poem-main{grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+  .poem-main .art{margin-bottom:0}
+}
+@media (max-width:819px){.poem-main .art svg{height:168px}}
+.poem-meta{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px}
+.poem-meta .author{font-family:"Noto Serif TC",serif;font-weight:700;font-size:clamp(22px,5vw,30px)}
+.poem-meta .dynasty{background:#ffe9a8;color:#8a5a00;font-weight:900;font-size:clamp(18px,4vw,23px);padding:4px 20px;border-radius:999px}
+.full-lines{text-align:center;margin-top:16px}
+.full-lines .line{
+  font-family:"Noto Serif TC",serif;font-weight:900;
+  font-size:clamp(27px,6.2vw,38px);line-height:1.6;letter-spacing:.1em;
+}
+.poem-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.poem-actions .speak{margin:0;flex:1 1 190px;max-width:320px;justify-content:center}
+.challenge-btn{
+  flex:1 1 190px;max-width:320px;background:var(--red);color:#fff;font-weight:900;
+  font-size:26px;letter-spacing:.14em;padding:15px 30px;border-radius:999px;
+  box-shadow:0 7px 0 #c93f3f;
+}
+/* 挑戰版面：只有問題，置中一欄 */
+.stage.quiz-stage{grid-template-columns:1fr;max-width:760px;margin:0 auto}
 .quiz-q{text-align:center;font-weight:900;font-size:19px;color:var(--muted);margin:4px 0 12px}
 .opts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:20px 0 6px}
 .opt{
@@ -351,25 +383,48 @@ body:has(#scr-home.on){
     <p class="foot">撳一首詩，就可以開始學啦！</p>
   </section>
 
-  <!-- 遊戲 -->
+  <!-- 睇成首詩 -->
+  <section id="scr-poem" class="screen">
+    <div class="bar">
+      <button class="back" id="btn-poem-list">← 揀詩</button>
+      <h2 id="poem-bar-title"></h2>
+      <span class="count" id="poem-bar-count"></span>
+    </div>
+    <div class="panel learn poem-panel">
+      <span class="tag">👀 睇吓成首詩</span>
+      <div class="poem-main">
+        <div class="art" id="poem-art"></div>
+        <div>
+          <div class="big-lines">
+            <div class="l1" id="poem-title"></div>
+            <div class="poem-meta">
+              <span class="author" id="poem-author"></span>
+              <span class="dynasty" id="poem-dynasty"></span>
+            </div>
+          </div>
+          <div class="full-lines" id="poem-lines"></div>
+        </div>
+      </div>
+      <div class="poem-actions">
+        <button class="speak" id="btn-speak-poem"></button>
+        <button class="challenge-btn" id="btn-challenge">挑戰 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 挑戰：只有問題 -->
   <section id="scr-game" class="screen">
     <div class="bar">
-      <button class="back" id="btn-list">← 揀詩</button>
+      <button class="back" id="btn-list">← 睇返首詩</button>
       <h2 id="game-title"></h2>
       <span class="count" id="step-count"></span>
     </div>
     <div class="dots" id="dots"></div>
-    <div class="stage">
-      <div class="panel learn">
-        <span class="tag">👀 睇吓先</span>
-        <div class="art" id="learn-art"></div>
-        <div class="big-lines" id="learn-text"></div>
-        <button class="speak" id="btn-speak-learn"></button>
-      </div>
+    <div class="stage quiz-stage">
       <div class="panel quiz" id="quiz-panel">
         <span class="tag">✏️ 填返啱嘅詞語</span>
         <div class="big-lines" id="quiz-text"></div>
-        <p class="quiz-q">邊個詞語先啱呢？撳下面揀一個啦！</p>
+        <p class="quiz-q" id="quiz-q">邊個詞語先啱呢？撳下面揀一個啦！</p>
         <div class="opts" id="opts"></div>
         <button class="speak" id="btn-speak-quiz"></button>
         <button class="submit" id="btn-submit" disabled>提交</button>
@@ -544,13 +599,21 @@ function speak(text,btn){
     u.onend=u.onerror=function(){btn.classList.remove("playing");if(speakingBtn===btn)speakingBtn=null;};}
   window.speechSynthesis.speak(u);
 }
-function speakTwo(first,second,btn){
+function speakTwo(first,second,btn){speakSequence([first,second],btn)}
+/* 一句一句排隊讀，成首詩由頭讀到落尾都唔會斷 */
+function speakSequence(texts,btn){
   if(!("speechSynthesis" in window))return;
   window.speechSynthesis.cancel();
-  [first,second].forEach(function(t){
+  if(speakingBtn)speakingBtn.classList.remove("playing");
+  speakingBtn=btn||null;
+  if(btn)btn.classList.add("playing");
+  texts.forEach(function(t,i){
     var u=new SpeechSynthesisUtterance(t);
-    u.lang="yue-Hant-HK";u.rate=0.85;u.pitch=1.05;
+    u.lang="yue-Hant-HK";u.rate=0.82;u.pitch=1.05;
     if(cantoneseVoice)u.voice=cantoneseVoice;
+    if(btn&&i===texts.length-1){
+      u.onend=u.onerror=function(){btn.classList.remove("playing");if(speakingBtn===btn)speakingBtn=null;};
+    }
     window.speechSynthesis.speak(u);
   });
 }
@@ -610,7 +673,7 @@ function makeSteps(pi){
 var steps=[];
 
 function show(id){
-  ["scr-home","scr-list","scr-game","scr-done"].forEach(function(s){$(s).classList.toggle("on",s===id)});
+  ["scr-home","scr-list","scr-poem","scr-game","scr-done"].forEach(function(s){$(s).classList.toggle("on",s===id)});
   window.scrollTo(0,0);
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
 }
@@ -633,11 +696,38 @@ function renderList(){
   $("done-count").textContent="完成 "+n+" / 30";
 }
 
-function startPoem(i){cur=i;steps=makeSteps(i);step=0;show("scr-game");renderStep();}
+/* 撳入一首詩：先顯示成首詩（詩名、作者、朝代、全部詩句），
+   即刻由頭讀到落尾；撳「挑戰」先入問題版面。 */
+function startPoem(i){
+  cur=i;steps=makeSteps(i);step=0;
+  renderPoem();show("scr-poem");
+  speakSequence(poemSpeakTexts(),$("btn-speak-poem"));
+}
+function poemSpeakTexts(){
+  var p=POEMS[cur];
+  return [p[0]+"。",p[1]+"，"+p[2]+"朝。"].concat(p[5].map(function(l){return plain(l)+"。"}));
+}
+function renderPoem(){
+  var p=POEMS[cur];
+  $("poem-bar-title").textContent="《"+p[0]+"》";
+  $("poem-bar-count").textContent=p[2]+"朝 · "+p[1];
+  $("poem-art").innerHTML=scene(p[3],p[4],"");
+  $("poem-title").textContent="《"+p[0]+"》";
+  $("poem-author").textContent=p[1];
+  $("poem-dynasty").textContent=p[2]+"朝";
+  $("poem-lines").innerHTML=p[5].map(function(l){
+    return '<div class="line">'+plain(l)+'</div>';
+  }).join("");
+  $("btn-speak-poem").innerHTML=SPEAKER+"<span>聽成首詩</span>";
+}
 
+/* 空格跟返唔見咗嘅字數：兩個字就兩個橫間，三個字就三個；
+   揀咗詞語之後，每個字都入返自己嗰格。 */
 function blankHTML(filled){
-  if(filled)return '<span class="blank filled">'+filled+'</span>';
-  return '<span class="blank">？</span>';
+  var answer=steps[step].answer;
+  var chars=filled?filled.split(""):answer.split("").map(function(){return "\u00a0"});
+  return '<span class="blank'+(filled?" filled":"")+'" aria-label="唔見咗'+answer.length+'個字">'+
+    chars.map(function(c){return '<span class="slot">'+c+'</span>'}).join("")+'</span>';
 }
 function renderStep(){
   var p=POEMS[cur], st=steps[step];
@@ -650,15 +740,9 @@ function renderStep(){
     if(i<step)d.className="ok";else if(i===step)d.className="now";
     dots.appendChild(d);
   });
-  /* 左邊：睇吓先 */
-  $("learn-art").innerHTML=scene(p[3],p[4],st.kind==="line"?plain(st.line):"");
-  if(st.kind==="title"){
-    $("learn-text").innerHTML='<div class="l1">《'+p[0]+'》</div><div class="l2">'+p[1]+'</div><div class="l3">'+p[2]+'朝</div>';
-  }else{
-    $("learn-text").innerHTML='<div class="poemline">'+plain(st.line)+'</div>'+
-      '<div class="l3">《'+p[0]+'》第'+(st.index+1)+'句</div>';
-  }
-  /* 右邊：填字 */
+  /* 挑戰版面只有問題 */
+  var NUM=["","一","二","三","四"];
+  $("quiz-q").textContent="唔見咗"+NUM[st.answer.length]+"個字，邊個詞語先啱呢？撳下面揀一個啦！";
   renderQuizText(null);
   var opts=$("opts");opts.innerHTML="";
   var pair=[st.answer,st.wrong];
@@ -682,7 +766,6 @@ function renderStep(){
   $("btn-next").textContent=(step===steps.length-1)?"完成啦！★":"下一頁 →";
   $("btn-submit").disabled=true;
   $("btn-submit").style.display="";
-  $("btn-speak-learn").innerHTML=SPEAKER+"<span>聽吓啦</span>";
   $("btn-speak-quiz").innerHTML=SPEAKER+"<span>聽多次</span>";
 }
 function renderQuizText(filled){
@@ -702,7 +785,8 @@ function renderQuizText(filled){
   $("quiz-text").innerHTML=html;
 }
 
-$("btn-speak-learn").onclick=function(){speak(steps[step].speakText,this)};
+$("btn-speak-poem").onclick=function(){speakSequence(poemSpeakTexts(),this)};
+$("btn-challenge").onclick=function(){step=0;show("scr-game");renderStep();};
 $("btn-speak-quiz").onclick=function(){speak(steps[step].speakText,this)};
 $("btn-submit").onclick=function(){
   if(!selected||locked)return;
@@ -779,7 +863,8 @@ function confetti(){
 /* ===== 導航 ===== */
 $("btn-start").onclick=function(){renderList();show("scr-list");speak("揀一首詩啦！",null);};
 $("btn-home").onclick=function(){show("scr-home")};
-$("btn-list").onclick=function(){renderList();show("scr-list")};
+$("btn-poem-list").onclick=function(){renderList();show("scr-list")};
+$("btn-list").onclick=function(){show("scr-poem")};
 $("btn-done-list").onclick=function(){renderList();show("scr-list")};
 $("btn-again").onclick=function(){startPoem(cur)};
 $("btn-next-poem").onclick=function(){if(cur<POEMS.length-1)startPoem(cur+1)};
